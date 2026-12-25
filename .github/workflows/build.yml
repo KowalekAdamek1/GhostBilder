@@ -1,0 +1,37 @@
+name: Build GhostBuilder JAR
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build remapped mod JAR
+        run: ./gradlew remapJar
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghostbuilder-jar
+          path: build/libs/*-remapped.jar
+```[cite: 2]
+
+**Szybka ściągawka:**
+* Jak zrobisz pusha na `main` albo `master`, build odpali się sam[cite: 2].
+* W każdej chwili możesz go też kliknąć ręcznie w zakładce **Actions** → **Run workflow** (`workflow_dispatch`)[cite: 2].
+* Gotowy `.jar` pobierzesz po zakończeniu z sekcji **Artifacts** → **`ghostbuilder-jar`**[cite: 2].
+
+Gdyby `./gradlew remapJar` się wywalił (np. inna wersja Javy w repo), podeślij log z błędu albo daj znać, czy chcesz też wersję z automatycznym wrzucaniem `.jar` do **Releases**.
